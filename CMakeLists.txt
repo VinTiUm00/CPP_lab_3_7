@@ -28,6 +28,11 @@ add_executable(${PROJECT_NAME} ${SRC_FILES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE headers)
 
+# Разрешаем неявное приведение boost::filesystem::path к std::string / std::wstring
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    BOOST_FILESYSTEM_DEPRECATED
+)
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
     Boost::filesystem
     Boost::program_options
