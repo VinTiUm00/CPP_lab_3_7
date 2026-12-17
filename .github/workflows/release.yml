@@ -1,0 +1,93 @@
+name: 'lab_7'
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libboost-filesystem-dev libboost-program-options-dev
+
+      - name: Configure CMake
+        run: cmake -B build -S . -DPATCH_VERSION=${{ github.run_number }}
+
+      - name: Building
+        run: cmake --build build --config Release
+
+      - name: Create deb package
+        run: cpack --config build/CPackConfig.cmake -B build
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-package
+          path: build/lab_7-0.0.${{ github.run_number }}-Linux.deb
+
+  build-windows:
+    runs-on: windows-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install Boost via vcpkg
+        run: |
+          vcpkg install boost-filesystem:x64-windows-static boost-program-options:x64-windows-static boost-algorithm:x64-windows-static boost-crc:x64-windows-static
+
+      - name: Configure with CMake
+        run: >
+          cmake -B build -S .
+          -DPATCH_VERSION=${{ github.run_number }}
+          -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          -DBoost_USE_STATIC_LIBS=ON
+
+      - name: Build project
+        run: cmake --build build --config Release
+
+      - name: Create zip
+        run: Compress-Archive -Path build\Release\lab_7.exe -DestinationPath "build\lab_7-0.0.${{ github.run_number }}-Windows.zip"
+        
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: build/lab_7-0.0.${{ github.run_number }}-Windows.zip
+
+  create-release:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    needs: [build-linux, build-windows]
+    steps:
+      - name: Download Linux Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-package
+
+      - name: Download Windows Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-package
+
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.run_number }}
+          name: Release ${{ github.run_number }}
+          draft: false
+          prerelease: false
+          files: |
+            ./lab_7-0.0.${{ github.run_number }}-Linux.deb
+            ./lab_7-0.0.${{ github.run_number }}-Windows.zip
