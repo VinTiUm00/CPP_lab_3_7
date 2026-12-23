@@ -9,6 +9,12 @@ project(lab_7 VERSION ${PROJECT_VERSION})
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Boost из vcpkg (триплет x64-windows-static) собран со статическим CRT (/MT).
+# Проект обязан использовать тот же runtime, иначе LNK2038 / LNK2005 / LNK1169.
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 find_package(Boost REQUIRED COMPONENTS filesystem program_options)
 
 add_executable(${PROJECT_NAME}
@@ -25,6 +31,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Boost::filesystem
     Boost::program_options
 )
+
+# Линкуем Boost только через CMake-таргеты, без auto-link #pragma.
+if(MSVC)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE BOOST_ALL_NO_LIB)
+endif()
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
 
