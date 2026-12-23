@@ -1,5 +1,5 @@
 #include "duplicate_finder.h"
-#include <fstream>
+#include <boost/filesystem/fstream.hpp>
 #include <algorithm>
 
 DuplicateFinder::DuplicateFinder(const BlockHasher& hasher)
@@ -15,13 +15,13 @@ std::string DuplicateFinder::get_block_hash(
         return it->second[block_idx];
 
     // Читаем блок с диска
-    std::ifstream in(p, std::ios::binary);
+    boost::filesystem::ifstream in(p, std::ios::binary);
     if (!in) return "";
 
     std::size_t offset = block_idx * hasher_.block_size();
     if (offset >= file_size) return ""; // за пределами файла
 
-    in.seekg(offset);
+    in.seekg(static_cast<std::streamoff>(offset));
     std::vector<char> buf(hasher_.block_size());
     in.read(buf.data(), static_cast<std::streamsize>(hasher_.block_size()));
     std::size_t bytes_read = static_cast<std::size_t>(in.gcount());

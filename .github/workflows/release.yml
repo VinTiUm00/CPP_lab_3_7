@@ -44,7 +44,7 @@ jobs:
 
       - name: Install Boost via vcpkg
         run: |
-          vcpkg install boost-filesystem:x64-windows-static boost-program-options:x64-windows-static boost-algorithm:x64-windows-static boost-crc:x64-windows-static boost-uuid:x64-windows-static
+          vcpkg install boost-filesystem:x64-windows-static boost-program-options:x64-windows-static boost-algorithm:x64-windows-static boost-crc:x64-windows-static
 
       - name: Configure with CMake
         run: >
