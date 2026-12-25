@@ -1,7 +1,0 @@
-# Создать тестовые данные
-powershell -ExecutionPolicy Bypass -File .\make_test_data.ps1
-
-# Запустить тесты, передав путь к exe и папке с тестами
-powershell -ExecutionPolicy Bypass -File .\run_tests.ps1 `
-    -Exe ..\build\lab_7.exe `
-    -TestDir .\test_data
